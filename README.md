@@ -1,22 +1,77 @@
 # Developer Portfolio
 
+Personal portfolio site for **Luis Rangel** — a Create React App (React 17) site with themed sections, Firebase Firestore for some dynamic data, and Firebase Hosting for deploy.
+
+- Live site: [https://larc-dev.web.app/](https://larc-dev.web.app/)
+- Local default: [http://localhost:3000](http://localhost:3000)
+
+## Stack
+
+| Area | Details |
+|------|---------|
+| UI | React 17, React Router 5, Material UI 4 |
+| Data | Local files in `src/data/`; Skills / Education / Experience can also load from Firebase Firestore |
+| Contact form | EmailJS |
+| Hosting | Firebase Hosting (`firebase.json` → `build/`) |
+| Theme | Set in `src/data/themeData.js` (currently `orangeThemeDark`) |
+
+No `.env` file is required for a local start — Firebase config lives in `src/firebase.js`.
+
+## Quick start (first time on this machine)
+
+Prefer **Yarn** for this repo (it includes a `yarn.lock`). Mixing npm and yarn can cause lockfile drift.
+
+```bash
+yarn install
+yarn start
+```
+
+Then open [http://localhost:3000](http://localhost:3000).
+
+### If you use npm instead
+
+Modern npm may fail with `ERESOLVE` because `react-reveal` peers React 15/16 while this app uses React 17. Install with:
+
+```bash
+npm install --legacy-peer-deps
+npm start
+```
+
+If `node_modules` is corrupted or install was interrupted:
+
+```bash
+rm -rf node_modules
+yarn install
+```
+
+### Everyday commands
+
+```bash
+yarn start              # development server → http://localhost:3000
+yarn build              # production build into build/
+firebase deploy         # deploy hosting (requires Firebase CLI + login)
+```
+
 ## Deploy
 
 ```bash
-npm run build
+yarn build
 firebase deploy
 ```
 
-## update app version
+## Update app version
 
 ```bash
 npm version patch
 npm run version
 ```
 
-If I want to add execute rights to this file I would execute:
+To make `version.sh` executable:
+
+```bash
 chmod 755 version.sh
-and that permissions portion would become rwxr-xr-x. I can now execute this file if I want to by running ./version.sh
+./version.sh
+```
 
 ![Developer Portfolio website preview](https://raw.githubusercontent.com/PhantomScript/asset-container/b26b0ebaaa13bec7fac796ee0b8296676df6ee0b/developer-portfolio/website.svg)
 
@@ -24,6 +79,8 @@ and that permissions portion would become rwxr-xr-x. I can now execute this file
 
 ## Table of Contents :scroll
 
+- [Stack](#stack)
+- [Quick start (first time on this machine)](#quick-start-first-time-on-this-machine)
 - [Sections](#sections-bookmark)
 - [Demo](#demo-movie_camera)
 - [Themes](#themes-art)
@@ -35,7 +92,7 @@ and that permissions portion would become rwxr-xr-x. I can now execute this file
 - [SEO](#seo-spider)
 - [Packages Used](#packages-used-package)
 - [APIs Used](#apis-used-world_map)
-- [Fonts and Images](#fonts-and-images-performing_arts)
+- [Fonts and Images](#fonts-and-images-performing-arts)
 - [Upcoming Features](#upcoming-features-construction)
 
 ## Sections :bookmark
@@ -121,7 +178,7 @@ git --version
 
 ### Fork and Clone the repo
 
-### To Fork the repo click on the fork button at the top right of the page. Once the repo is forked open your terminal and perform the following commands
+To fork the repo, click the fork button at the top right of the page. Once forked, open your terminal and run:
 
 ```bash
 git clone https://github.com/YOUR_GITHUB_USERNAME/developer-portfolio.git
@@ -130,27 +187,46 @@ cd developer-portfolio
 
 ### Install packages from the root directory
 
-```bash
-npm install
-```
-
-### or with Yarn
+**Recommended (Yarn):**
 
 ```bash
 yarn install
 ```
 
+**npm** (use `--legacy-peer-deps` to avoid peer dependency conflicts with `react-reveal`):
+
+```bash
+npm install --legacy-peer-deps
+```
+
 ### Start the development server
+
+```bash
+yarn start
+```
+
+Or with npm:
 
 ```bash
 npm start
 ```
 
-### or start with Yarn
+The app opens at [http://localhost:3000](http://localhost:3000).
 
-```bash
-yarn start
-```
+Routes:
+
+- `/` — main portfolio
+- `/blog` — blog page
+- `/projects` — projects page
+
+### Where to edit content
+
+| What | File |
+|------|------|
+| Name, title, resume | `src/data/headerData.js` |
+| Theme | `src/data/themeData.js` |
+| About, projects, skills, experience, etc. | other files in `src/data/` |
+| Firebase project config | `src/firebase.js` |
 
 ## Folder Structure :open_file_folder
 

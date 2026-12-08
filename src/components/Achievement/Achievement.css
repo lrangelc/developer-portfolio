@@ -22,10 +22,12 @@
     margin-bottom: 1.5rem;
 }
 
-.achievement-body h4 {
-    font-size: 1.75rem;
-    font-family: 'Caveat', cursive;
+.achievement-body p {
+    font-size: 1.25rem;
+    font-family: var(--primaryFont);
     font-weight: 400;
+    line-height: 1.65;
+    max-width: 36ch;
 }
 
 .achievement-cards {
@@ -94,14 +96,16 @@
     font-family: var(--primaryFont);
     font-weight: 500;
     font-size: 1.225rem;
-    line-height: 110%;
-    margin-bottom: 6px;
+    line-height: 1.3;
+    margin-bottom: 0.4rem;
 }
 
 .achievecard-details1 p {
-    font-size: 1.10rem;
-    font-family: Roboto;
+    font-size: 0.95rem;
+    font-family: var(--primaryFont);
     font-weight: 400;
+    line-height: 1.55;
+    margin: 0;
 }
 
 .achievecard-imgcontainer {
@@ -184,11 +188,11 @@
     }
 
     .achievecard-details1 h2 {
-        font-size: 1.15rem;
+        font-size: 1.1rem;
     }
 
     .achievecard-details1 p {
-        font-size: 0.95rem;
+        font-size: 0.9rem;
     }
 
     .achievecard-details2 {
@@ -222,12 +226,13 @@
 
 @media screen and (max-width: 600px) {
 
-    .achievement-body h4 {
-        font-size: 1.5rem;
+    .achievement-body p {
+        font-size: 1.1rem;
+        max-width: none;
     }
 
     .achievecard-details1 p {
-        font-size: 0.95rem;
+        font-size: 0.875rem;
     }
     .achievecard-imgcontainer > img {
         width: 70px;
