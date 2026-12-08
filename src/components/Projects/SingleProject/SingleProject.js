@@ -1,7 +1,7 @@
 import React from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from '../../../utils/makeStyles';
 import { FaPlay, FaCode } from 'react-icons/fa';
-import Fade from 'react-reveal/Fade';
+import Fade from '../../Fade/Fade';
 
 import placeholder from '../../../assets/png/placeholder.png';
 import './SingleProject.css';

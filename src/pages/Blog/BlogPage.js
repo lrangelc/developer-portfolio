@@ -1,8 +1,7 @@
 import React, { useContext, useState } from 'react'
-import { Helmet } from 'react-helmet'
-import { Grid } from '@material-ui/core'
+import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from '../../utils/makeStyles';
 import { AiOutlineHome } from "react-icons/ai";
 
 import './BlogPage.css'
@@ -84,7 +83,7 @@ function BlogPage() {
                     <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Seach blog..." className={classes.search}/>
                 </div>
                 <div className="blogs--container">
-                    <Grid className="blog-grid" container direction="row" alignItems="center" justifyContent="center">
+                    <div className="blog-grid">
                         {filteredArticles.reverse().map(blog => (
                             <SingleBlog 
                                 theme={theme}
@@ -97,7 +96,7 @@ function BlogPage() {
                                 id={blog.id}
                             />
                         ))}
-                    </Grid>
+                    </div>
                 </div>
             </div>
         </div>

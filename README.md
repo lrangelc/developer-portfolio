@@ -2,6 +2,7 @@
 
 Personal portfolio site for **Luis Rangel** — a Create React App (React 17) site with themed sections, Firebase Firestore for some dynamic data, and Firebase Hosting for deploy.
 
+- Live site: [https://luisrangelc.com/](https://luisrangelc.com/)
 - Live site: [https://larc-dev.web.app/](https://larc-dev.web.app/)
 - Local default: [http://localhost:3000](http://localhost:3000)
 
