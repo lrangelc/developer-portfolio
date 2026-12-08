@@ -1,6 +1,6 @@
 # Developer Portfolio
 
-Personal portfolio site for **Luis Rangel** — a Create React App (React 17) site with themed sections, Firebase Firestore for some dynamic data, and Firebase Hosting for deploy.
+Personal portfolio site for **Luis Rangel** — a Vite + React 19 app with themed sections, Firebase Firestore for some dynamic data, and Firebase Hosting for deploy.
 
 - Live site: [https://luisrangelc.com/](https://luisrangelc.com/)
 - Live site: [https://larc-dev.web.app/](https://larc-dev.web.app/)
@@ -10,55 +10,50 @@ Personal portfolio site for **Luis Rangel** — a Create React App (React 17) si
 
 | Area | Details |
 |------|---------|
-| UI | React 17, React Router 5, Material UI 4 |
+| Build | Vite 6 (`vite.config.js`), output to `build/` |
+| UI | React 19, React Router 6, MUI 6 (`@mui/material`) |
 | Data | Local files in `src/data/`; Skills / Education / Experience can also load from Firebase Firestore |
-| Contact form | EmailJS |
+| Contact form | EmailJS (`@emailjs/browser`) |
 | Hosting | Firebase Hosting (`firebase.json` → `build/`) |
 | Theme | Set in `src/data/themeData.js` (currently `orangeThemeDark`) |
+| Animations | Custom `src/components/Fade` (replaces `react-reveal`) |
+| Styles helper | `src/utils/makeStyles.js` (Emotion CSS; MUI v4 `makeStyles` stand-in) |
 
 No `.env` file is required for a local start — Firebase config lives in `src/firebase.js`.
 
 ## Quick start (first time on this machine)
 
-Prefer **Yarn** for this repo (it includes a `yarn.lock`). Mixing npm and yarn can cause lockfile drift.
-
 ```bash
-yarn install
-yarn start
+npm install
+npm start
 ```
 
 Then open [http://localhost:3000](http://localhost:3000).
 
-### If you use npm instead
-
-Modern npm may fail with `ERESOLVE` because `react-reveal` peers React 15/16 while this app uses React 17. Install with:
-
-```bash
-npm install --legacy-peer-deps
-npm start
-```
+Yarn also works (`yarn install` / `yarn start`). Prefer one package manager so lockfiles stay in sync.
 
 If `node_modules` is corrupted or install was interrupted:
 
 ```bash
 rm -rf node_modules
-yarn install
+npm install
 ```
 
 ### Everyday commands
 
 ```bash
-yarn start              # development server → http://localhost:3000
-yarn build              # production build into build/
+npm start               # Vite dev server → http://localhost:3000
+npm run build           # production build into build/
+npm run preview         # preview the production build locally
 firebase deploy         # deploy hosting (requires Firebase CLI + login)
 ```
 
 ## Deploy
 
-Project ID is `larc-dev` (see `.firebaserc` and `src/firebase.js`). Hosting serves the CRA `build/` folder.
+Project ID is `larc-dev` (see `.firebaserc` and `src/firebase.js`). Hosting serves the Vite `build/` folder.
 
 ```bash
-yarn build
+npm run build
 firebase deploy
 ```
 
@@ -188,9 +183,9 @@ chmod 755 version.sh
 - [Git](https://git-scm.com/downloads)
 - [Node](https://nodejs.org/en/download/)
 
-## Also check the [React getting started guide](https://reactjs.org/docs/create-a-new-react-app.html) if you are new to react
+## Also check the [React docs](https://react.dev/learn) and [Vite guide](https://vite.dev/guide/) if you are new to this stack
 
-### Make sure you have the latest version of both Git and Node on your computer
+### Make sure you have a recent Node.js LTS on your computer
 
 ```bash
 node --version
@@ -210,28 +205,26 @@ cd developer-portfolio
 
 ### Install packages from the root directory
 
-**Recommended (Yarn):**
+```bash
+npm install
+```
+
+Or:
 
 ```bash
 yarn install
 ```
 
-**npm** (use `--legacy-peer-deps` to avoid peer dependency conflicts with `react-reveal`):
-
-```bash
-npm install --legacy-peer-deps
-```
-
 ### Start the development server
 
 ```bash
-yarn start
+npm start
 ```
 
-Or with npm:
+Or:
 
 ```bash
-npm start
+yarn start
 ```
 
 The app opens at [http://localhost:3000](http://localhost:3000).
@@ -250,132 +243,59 @@ Routes:
 | Theme | `src/data/themeData.js` |
 | About, projects, skills, experience, etc. | other files in `src/data/` |
 | Firebase project config | `src/firebase.js` |
+| SEO / HTML shell | `index.html` (project root) |
 
 ## Folder Structure :open_file_folder
 
 ```bash
 ├── LICENSE
 ├── README.md
-├── package-lock.json
+├── index.html              # Vite HTML entry
+├── vite.config.js
 ├── package.json
+├── package-lock.json
+├── firebase.json
 ├── public
 │   ├── _redirects
 │   ├── favicon.ico
 │   ├── favicon.png
 │   ├── favicon512.png
-│   ├── index.html
 │   ├── manifest.json
 │   └── robots.txt
 ├── src
 │   ├── App.css
 │   ├── App.js
-│   ├── assets
-│   │   ├── fonts
-│   │   │   └── Bestermind
-│   │   │       └── BestermindRegular.ttf
-│   │   ├── pdf
-│   │   │   └── Luis_Rangel-Resume.pdf
-│   │   └── svg
-│   │       ├── about
-│   │       ├── contacts
-│   │       ├── education
-│   │       ├── experience
-│   │       ├── projects
-│   │       ├── skills
-│   │       ├── social
-│   │       └── testimonials
-│   ├── components
-│   │   ├── About
-│   │   │   ├── About.css
-│   │   │   └── About.js
-│   │   ├── Achievements
-│   │   │   ├── Achievements.css
-│   │   │   └── Achievements.js
-│   │   │   └── AchievementCard.js
-│   │   ├── BackToTop
-│   │   │   ├── BackToTop.css
-│   │   │   └── BackToTop.js
-│   │   ├── Blog
-│   │   │   ├── Blog.css
-│   │   │   ├── Blog.js
-│   │   │   └── SingleBlog
-│   │   │       ├── SingleBlog.css
-│   │   │       └── SingleBlog.js
-│   │   ├── Contacts
-│   │   │   ├── Contacts.css
-│   │   │   └── Contacts.js
-│   │   ├── Education
-│   │   │   ├── Education.css
-│   │   │   ├── Education.js
-│   │   │   └── EducationCard.js
-│   │   ├── Experience
-│   │   │   ├── Experience.css
-│   │   │   ├── Experience.js
-│   │   │   └── ExperienceCard.js
-│   │   ├── Footer
-│   │   │   ├── Footer.css
-│   │   │   └── Footer.js
-│   │   ├── Landing
-│   │   │   ├── Landing.css
-│   │   │   └── Landing.js
-│   │   ├── Navbar
-│   │   │   ├── Navbar.css
-│   │   │   └── Navbar.js
-│   │   ├── Projects
-│   │   │   ├── Projects.css
-│   │   │   ├── Projects.js
-│   │   │   └── SingleProject
-│   │   │       ├── SingleProject.css
-│   │   │       └── SingleProject.js
-│   │   ├── Services
-│   │   │   ├── Services.css
-│   │   │   ├── Services.js
-│   │   │   └── SingleService
-│   │   │       ├── SingleService.css
-│   │   │       └── SingleService.js
-│   │   ├── Skills
-│   │   │   ├── Skills.css
-│   │   │   └── Skills.js
-│   │   ├── Testimonials
-│   │   │   ├── Testimonials.css
-│   │   │   └── Testimonials.js
+│   ├── assets/
+│   ├── components/
+│   │   ├── Fade/           # scroll fade (react-reveal replacement)
+│   │   ├── About/
+│   │   ├── Achievement/
+│   │   ├── BackToTop/
+│   │   ├── Blog/
+│   │   ├── Contacts/
+│   │   ├── Education/
+│   │   ├── Experience/
+│   │   ├── Footer/
+│   │   ├── Landing/
+│   │   ├── Navbar/
+│   │   ├── Projects/
+│   │   ├── Services/
+│   │   ├── Skills/
+│   │   ├── Testimonials/
 │   │   └── index.js
-│   ├── contexts
+│   ├── contexts/
 │   │   └── ThemeContext.js
-│   ├── data
-│   │   ├── aboutData.js
-│   │   ├── achievementData.js
-│   │   ├── blogData.js
-│   │   ├── contactsData.js
-│   │   ├── educationData.js
-│   │   ├── experienceData.js
-│   │   ├── headerData.js
-│   │   ├── projectsData.js
-│   │   ├── servicesData.js
-│   │   ├── skillsData.js
-│   │   ├── socialsData.js
-│   │   ├── testimonialsData.js
-│   │   └── themeData.js
+│   ├── data/               # portfolio content
+│   ├── pages/
+│   ├── theme/
+│   ├── utils/
+│   │   ├── makeStyles.js   # Emotion-based makeStyles helper
+│   │   ├── ScrollToTop.js
+│   │   └── skillsImage.js
+│   ├── firebase.js
 │   ├── index.css
-│   ├── index.js
-│   ├── pages
-│   │   ├── Blog
-│   │   │   ├── BlogPage.css
-│   │   │   └── BlogPage.js
-│   │   ├── Main
-│   │   │   └── Main.js
-│   │   ├── Project
-│   │   │   ├── ProjectPage.css
-│   │   │   └── ProjectPage.js
-│   │   └── index.js
-│   ├── reportWebVitals.js
-│   ├── theme
-│   │   ├── images.js
-│   │   └── theme.js
-│   └── utils
-│       ├── ScrollToTop.js
-│       └── skillsImage.js
-└── yarn.lock
+│   └── index.js
+└── build/                  # production output (npm run build)
 ```
 
 ## Usage :joystick
@@ -477,13 +397,13 @@ export const educationData = [
 
 |                   Site                    |                                                     Docs                                                      |                  Demo                   |
 | :---------------------------------------: | :-----------------------------------------------------------------------------------------------------------: | :-------------------------------------: |
-| [GitHub Pages](https://pages.github.com/) | [Deploying React App on GitHub Pages from GitHub](https://create-react-app.dev/docs/deployment/#github-pages) | [Youtube](https://youtu.be/F8s4Ng-re0E) |
+| [GitHub Pages](https://pages.github.com/) | [Deploying a Vite app on GitHub Pages](https://vite.dev/guide/static-deploy.html#github-pages) | [Youtube](https://youtu.be/F8s4Ng-re0E) |
 
 ## SEO :spider
 
 ### Search engine optimization (SEO) is the process of improving the quality and quantity of website traffic to a website or a web page from search engines
 
-### Add the below code snippet to `public/index.html` with your site info. This step is not mandatory
+### Add the below code snippet to root `index.html` with your site info. This step is not mandatory
 
 ```html
 <meta name="description" content="--- SITE DESCRIPTION ---" />
@@ -516,20 +436,21 @@ export const educationData = [
 
 ## Packages Used :package
 
-|  Client Side Packages  |
-| :--------------------: |
-|   @material-ui/core    |
-|   @material-ui/icons   |
-|         axios          |
-|   react-fast-marquee   |
-|      react-helmet      |
-|      react-icons       |
-|      react-reveal      |
-|    react-router-dom    |
-| react-router-hash-link |
-|      react-slick       |
-|     slick-carousel     |
-|       validator        |
+| Package | Role |
+| :------ | :--- |
+| react / react-dom | UI (React 19) |
+| vite / @vitejs/plugin-react | Dev server & production build |
+| @mui/material / @mui/icons-material | UI components & icons |
+| @emotion/react / @emotion/styled / @emotion/css | MUI styling + `makeStyles` helper |
+| react-router-dom / react-router-hash-link | Routing & hash links |
+| firebase | Firestore data |
+| @emailjs/browser | Contact form |
+| react-helmet-async | Document head / SEO titles |
+| react-fast-marquee | Skills marquee |
+| react-icons | Icon set |
+| react-slick / slick-carousel | Testimonials slider |
+| validator | Email validation |
+| web-vitals | Performance metrics |
 
 ## APIs Used :world_map
 
@@ -544,7 +465,7 @@ export const educationData = [
 
 ## Icons
 
-- [Material Icons](https://material-ui.com/components/material-icons/)
+- [MUI Icons](https://mui.com/material-ui/material-icons/)
 - [React Icons](https://react-icons.github.io/react-icons/)
 
 ## Fonts
