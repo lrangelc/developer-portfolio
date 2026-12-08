@@ -54,10 +54,32 @@ firebase deploy         # deploy hosting (requires Firebase CLI + login)
 
 ## Deploy
 
+Project ID is `larc-dev` (see `.firebaserc` and `src/firebase.js`). Hosting serves the CRA `build/` folder.
+
 ```bash
 yarn build
 firebase deploy
 ```
+
+### Firebase CLI auth
+
+`firebase deploy` needs a valid Firebase CLI login. If you see:
+
+```text
+Error: Failed to get Firebase project larc-dev. Please make sure the project exists and your account has permission to access it.
+```
+
+the build is usually fine — the CLI session is stale (refresh/token → 401), even if `firebase login:list` still shows your email. Re-authenticate:
+
+```bash
+firebase login --reauth
+firebase projects:list   # should include larc-dev
+firebase deploy
+```
+
+If `larc-dev` still does not appear after a successful reauth, confirm the project exists and that Google account has access in the [Firebase Console](https://console.firebase.google.com/).
+
+Optional: keep the CLI current with `npm i -g firebase-tools`.
 
 ## Update app version
 
