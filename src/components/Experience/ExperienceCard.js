@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import Fade from 'react-reveal/Fade';
+import { makeStyles } from '../../utils/makeStyles';
+import Fade from '../Fade/Fade';
 
 import { ThemeContext } from '../../contexts/ThemeContext';
 
@@ -12,7 +12,7 @@ import './Experience.css';
 function ExperienceCard({ id, company, jobtitle, startYear, endYear }) {
   const { theme } = useContext(ThemeContext);
 
-  const useStyles = makeStyles((t) => ({
+  const useStyles = makeStyles(() => ({
     experienceCard: {
       backgroundColor: theme.primary30,
       '&:hover': {
@@ -25,18 +25,25 @@ function ExperienceCard({ id, company, jobtitle, startYear, endYear }) {
 
   return (
     <Fade bottom>
-      <div key={id} className={`experience-card ${classes.experienceCard}`}>
-        <div className='expcard-img' style={{ backgroundColor: theme.primary }}>
-          <img src={theme.type === 'light' ? expImgBlack : expImgWhite} alt='' />
+      <article key={id} className={`experience-card ${classes.experienceCard}`}>
+        <div className="expcard-img" style={{ backgroundColor: theme.primary }}>
+          <img
+            src={theme.type === 'light' ? expImgBlack : expImgWhite}
+            alt=""
+          />
         </div>
-        <div className='experience-details'>
-          <h6 style={{ color: theme.primary }}>
-            {startYear} - {endYear}
-          </h6>
-          <h4 style={{ color: theme.tertiary }}>{jobtitle}</h4>
-          <h5 style={{ color: theme.tertiary80 }}>{company}</h5>
+        <div className="experience-details">
+          <p className="experience-dates" style={{ color: theme.primary }}>
+            <time>{startYear}</time>
+            {' – '}
+            <time>{endYear}</time>
+          </p>
+          <h3 style={{ color: theme.tertiary }}>{jobtitle}</h3>
+          <p className="experience-company" style={{ color: theme.tertiary80 }}>
+            {company}
+          </p>
         </div>
-      </div>
+      </article>
     </Fade>
   );
 }

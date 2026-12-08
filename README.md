@@ -1,33 +1,173 @@
 # Developer Portfolio
 
-# Deploy
+Personal portfolio site for **Luis Rangel** — a Vite + React 19 app with themed sections, Firebase Firestore for some dynamic data, and Firebase Hosting for deploy.
 
+- Live site: [https://luisrangelc.com/](https://luisrangelc.com/)
+- Live site: [https://larc-dev.web.app/](https://larc-dev.web.app/)
+- Local default: [http://localhost:3000](http://localhost:3000)
+
+## Stack
+
+| Area | Details |
+|------|---------|
+| Build | Vite 6 (`vite.config.js`), output to `build/` |
+| UI | React 19, React Router 6, MUI 6 (`@mui/material`) |
+| Data | Local files in `src/data/`; Skills / Education / Experience can also load from Firebase Firestore |
+| Contact form | EmailJS (`@emailjs/browser`) |
+| Hosting | Firebase Hosting (`firebase.json` → `build/`) |
+| Theme | Set in `src/data/themeData.js` (currently `orangeThemeDark`) |
+| Animations | Custom `src/components/Fade` (replaces `react-reveal`) |
+| Styles helper | `src/utils/makeStyles.js` (Emotion CSS; MUI v4 `makeStyles` stand-in) |
+
+No `.env` file is required for a local start — Firebase config lives in `src/firebase.js`.
+
+## Quick start (first time on this machine)
+
+```bash
+npm install
+npm start
 ```
+
+Then open [http://localhost:3000](http://localhost:3000).
+
+Yarn also works (`yarn install` / `yarn start`). Prefer one package manager so lockfiles stay in sync.
+
+If `node_modules` is corrupted or install was interrupted:
+
+```bash
+rm -rf node_modules
+npm install
+```
+
+### Everyday commands
+
+```bash
+npm start               # Vite dev server → http://localhost:3000
+npm run build           # production build into build/
+npm run preview         # preview the production build locally
+firebase deploy         # deploy hosting (requires Firebase CLI + login)
+```
+
+## Deploy
+
+Project ID is `larc-dev` (see `.firebaserc` and `src/firebase.js`). Hosting serves the Vite `build/` folder.
+
+```bash
 npm run build
 firebase deploy
 ```
 
-## update app version
+### Firebase CLI auth
 
+`firebase deploy` needs a valid Firebase CLI login. If you see:
+
+```text
+Error: Failed to get Firebase project larc-dev. Please make sure the project exists and your account has permission to access it.
 ```
+
+the build is usually fine — the CLI session is stale (refresh/token → 401), even if `firebase login:list` still shows your email. Re-authenticate:
+
+```bash
+firebase login --reauth
+firebase projects:list   # should include larc-dev
+firebase deploy
+```
+
+If `larc-dev` still does not appear after a successful reauth, confirm the project exists and that Google account has access in the [Firebase Console](https://console.firebase.google.com/).
+
+Optional: keep the CLI current with `npm i -g firebase-tools`.
+
+### GitHub Actions (Firebase Hosting)
+
+Workflows live under [`.github/workflows/`](.github/workflows/). Both use Node 22, `npm ci`, and `npm run build`, then deploy with [`FirebaseExtended/action-hosting-deploy`](https://github.com/FirebaseExtended/action-hosting-deploy).
+
+Required secret: `FIREBASE_SERVICE_ACCOUNT_LARC_DEV` (Firebase service account JSON for project `larc-dev`).
+
+| Workflow | File | Trigger | What it does |
+|----------|------|---------|--------------|
+| Deploy to Firebase Hosting on PR | [`firebase-hosting-pull-request.yml`](.github/workflows/firebase-hosting-pull-request.yml) | `pull_request` (same-repo PRs only) | Build + deploy a **preview** Hosting channel |
+| Deploy to Firebase Hosting on merge | [`firebase-hosting-merge.yml`](.github/workflows/firebase-hosting-merge.yml) | `push` to `main` | Build + deploy to the **live** channel (`channelId: live`) |
+
+#### `firebase-hosting-pull-request.yml`
+
+```yaml
+name: Deploy to Firebase Hosting on PR
+on: pull_request
+jobs:
+  build_and_preview:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install Dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LARC_DEV }}
+          projectId: larc-dev
+```
+
+#### `firebase-hosting-merge.yml`
+
+```yaml
+name: Deploy to Firebase Hosting on merge
+on:
+  push:
+    branches:
+      - main
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install Dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LARC_DEV }}
+          channelId: live
+          projectId: larc-dev
+```
+
+## Update app version
+
+```bash
 npm version patch
 npm run version
 ```
 
-If I want to add execute rights to this file I would execute:
-chmod 755 version.sh
-and that permissions portion would become rwxr-xr-x. I can now execute this file if I want to by running ./version.sh
+To make `version.sh` executable:
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/PhantomScript/asset-container/b26b0ebaaa13bec7fac796ee0b8296676df6ee0b/developer-portfolio/website.svg" alt="" width="450px"/>
-</p>
+```bash
+chmod 755 version.sh
+./version.sh
+```
+
+![Developer Portfolio website preview](https://raw.githubusercontent.com/PhantomScript/asset-container/b26b0ebaaa13bec7fac796ee0b8296676df6ee0b/developer-portfolio/website.svg)
 
 ## Want to create a professional portfolio but cannot figure out how to? Use Developer Portfolio and create your own personalised portfolio today! With multiple themes to choose from, our easily customisable, user friendly website is designed to cater to developers and freelancers alike
 
-<br />
-
 ## Table of Contents :scroll
 
+- [Stack](#stack)
+- [Quick start (first time on this machine)](#quick-start-first-time-on-this-machine)
+- [Deploy](#deploy)
+- [GitHub Actions (Firebase Hosting)](#github-actions-firebase-hosting)
 - [Sections](#sections-bookmark)
 - [Demo](#demo-movie_camera)
 - [Themes](#themes-art)
@@ -39,13 +179,10 @@ and that permissions portion would become rwxr-xr-x. I can now execute this file
 - [SEO](#seo-spider)
 - [Packages Used](#packages-used-package)
 - [APIs Used](#apis-used-world_map)
-- [Fonts and Images](#fonts-and-images-performing_arts)
+- [Fonts and Images](#fonts-and-images-performing-arts)
 - [Upcoming Features](#upcoming-features-construction)
-- [Contributors](#contributors-man_technologistwoman_technologist)
 
-<br /><br />
-
-# Sections :bookmark
+## Sections :bookmark
 
 - HOME
 - ABOUT
@@ -54,279 +191,187 @@ and that permissions portion would become rwxr-xr-x. I can now execute this file
   - SKILLS
   - EXPERIENCE
   - PROJECTS
-  - Achievements <br />
+  - Achievements
 - SERVICES
-  - TESTIMONIALS <br />
+  - TESTIMONIALS
 - BLOG
 - CONTACTS
 
-<br /><br />
+## Demo :movie_camera
 
-# Demo :movie_camera
+![Developer Portfolio demo](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/demo.gif)
 
-![](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/demo.gif)
+## View the [live demo](https://dev-portfolio-template.netlify.app/)
 
-## View live demo [here](https://dev-portfolio-template.netlify.app/)
-
-<br />
-
-# Themes :art
+## Themes :art
 
 ### Green :green_circle
 
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/greenThemeLight.png" width="48%" alt="">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/greenThemeDark.png" width="48%" alt="">
-</div>
-<br />
+![Green theme light mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/greenThemeLight.png)
+![Green theme dark mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/greenThemeDark.png)
 
 ### Black & White :black_circle
 
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/bwThemeLight.png" width="48%" alt="">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/bwThemeDark.png" width="48%" alt="">
-</div>
-<br />
+![Black and white theme light mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/bwThemeLight.png)
+![Black and white theme dark mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/bwThemeDark.png)
 
 ### Blue :large_blue_circle
 
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/blueThemeLight.png" width="48%" alt="">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/blueThemeDark.png" width="48%" alt="">
-</div>
-
-<br />
+![Blue theme light mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/blueThemeLight.png)
+![Blue theme dark mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/blueThemeDark.png)
 
 ### Red :red_circle
 
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/redThemeLight.png" width="48%" alt="">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/redThemeDark.png" width="48%" alt="">
-</div>
-
-<br />
+![Red theme light mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/redThemeLight.png)
+![Red theme dark mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/redThemeDark.png)
 
 ### Orange :orange_circle
 
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/orangeThemeLight.png" width="48%" alt="">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/orangeThemeDark.png" width="48%" alt="">
-</div>
-
-<br />
+![Orange theme light mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/orangeThemeLight.png)
+![Orange theme dark mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/orangeThemeDark.png)
 
 ### Purple :purple_circle
 
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/purpleThemeLight.png" width="48%" alt="">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/purpleThemeDark.png" width="48%" alt="">
-</div>
-
-<br />
+![Purple theme light mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/purpleThemeLight.png)
+![Purple theme dark mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/purpleThemeDark.png)
 
 ### Pink
 
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/pinkThemeLight.png" width="48%" alt="">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/pinkThemeDark.png" width="48%" alt="">
-</div>
-
-<br />
+![Pink theme light mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/pinkThemeLight.png)
+![Pink theme dark mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/pinkThemeDark.png)
 
 ### Yellow :yellow_circle
 
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/yellowThemeLight.png" width="48%" alt="">
-    <img src="https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/yellowThemeDark.png" width="48%" alt="">
-</div>
+![Yellow theme light mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/yellowThemeLight.png)
+![Yellow theme dark mode](https://raw.githubusercontent.com/PhantomScript/asset-container/main/developer-portfolio/themes/yellowThemeDark.png)
 
-<br /> <br />
-
-# Installation :arrow_down
+## Installation :arrow_down
 
 ### You will need to download Git and Node to run this project
 
 - [Git](https://git-scm.com/downloads)
 - [Node](https://nodejs.org/en/download/)
 
-## Also check [this](https://reactjs.org/docs/create-a-new-react-app.html) out if you are new to react
+## Also check the [React docs](https://react.dev/learn) and [Vite guide](https://vite.dev/guide/) if you are new to this stack
 
-#### Make sure you have the latest version of both Git and Node on your computer
+### Make sure you have a recent Node.js LTS on your computer
 
-```
+```bash
 node --version
 git --version
 ```
 
-<br />
-
-# Getting Started :dart
+## Getting Started :dart
 
 ### Fork and Clone the repo
 
-#### To Fork the repo click on the fork button at the top right of the page. Once the repo is forked open your terminal and perform the following commands
+To fork the repo, click the fork button at the top right of the page. Once forked, open your terminal and run:
 
-```
-git clone https://github.com/<YOUR GITHUB USERNAME>/developer-portfolio.git
+```bash
+git clone https://github.com/YOUR_GITHUB_USERNAME/developer-portfolio.git
 cd developer-portfolio
 ```
 
 ### Install packages from the root directory
 
-```
+```bash
 npm install
 ```
 
-#### or
+Or:
 
-```
+```bash
 yarn install
 ```
 
 ### Start the development server
 
-```
+```bash
 npm start
 ```
 
-#### or
+Or:
 
-```
+```bash
 yarn start
 ```
 
-<br />
+The app opens at [http://localhost:3000](http://localhost:3000).
 
-# Folder Structure :open_file_folder
+Routes:
+
+- `/` — main portfolio
+- `/blog` — blog page
+- `/projects` — projects page
+
+### Where to edit content
+
+| What | File |
+|------|------|
+| Name, title, resume | `src/data/headerData.js` |
+| Theme | `src/data/themeData.js` |
+| About, projects, skills, experience, etc. | other files in `src/data/` |
+| Firebase project config | `src/firebase.js` |
+| SEO / HTML shell | `index.html` (project root) |
+
+## Folder Structure :open_file_folder
 
 ```bash
 ├── LICENSE
 ├── README.md
-├── package-lock.json
+├── index.html              # Vite HTML entry
+├── vite.config.js
 ├── package.json
+├── package-lock.json
+├── firebase.json
+├── .github
+│   └── workflows
+│       ├── firebase-hosting-pull-request.yml   # PR preview deploy
+│       └── firebase-hosting-merge.yml          # live deploy on main
 ├── public
 │   ├── _redirects
 │   ├── favicon.ico
 │   ├── favicon.png
 │   ├── favicon512.png
-│   ├── index.html
 │   ├── manifest.json
 │   └── robots.txt
 ├── src
 │   ├── App.css
 │   ├── App.js
-│   ├── assets
-│   │   ├── fonts
-│   │   │   └── Bestermind
-│   │   │       └── BestermindRegular.ttf
-│   │   ├── pdf
-│   │   │   └── Luis_Rangel-Resume.pdf
-│   │   └── svg
-│   │       ├── about
-│   │       ├── contacts
-│   │       ├── education
-│   │       ├── experience
-│   │       ├── projects
-│   │       ├── skills
-│   │       ├── social
-│   │       └── testimonials
-│   ├── components
-│   │   ├── About
-│   │   │   ├── About.css
-│   │   │   └── About.js
-│   │   ├── Achievements
-│   │   │   ├── Achievements.css
-│   │   │   └── Achievements.js
-│   │   │   └── AchievementCard.js
-│   │   ├── BackToTop
-│   │   │   ├── BackToTop.css
-│   │   │   └── BackToTop.js
-│   │   ├── Blog
-│   │   │   ├── Blog.css
-│   │   │   ├── Blog.js
-│   │   │   └── SingleBlog
-│   │   │       ├── SingleBlog.css
-│   │   │       └── SingleBlog.js
-│   │   ├── Contacts
-│   │   │   ├── Contacts.css
-│   │   │   └── Contacts.js
-│   │   ├── Education
-│   │   │   ├── Education.css
-│   │   │   ├── Education.js
-│   │   │   └── EducationCard.js
-│   │   ├── Experience
-│   │   │   ├── Experience.css
-│   │   │   ├── Experience.js
-│   │   │   └── ExperienceCard.js
-│   │   ├── Footer
-│   │   │   ├── Footer.css
-│   │   │   └── Footer.js
-│   │   ├── Landing
-│   │   │   ├── Landing.css
-│   │   │   └── Landing.js
-│   │   ├── Navbar
-│   │   │   ├── Navbar.css
-│   │   │   └── Navbar.js
-│   │   ├── Projects
-│   │   │   ├── Projects.css
-│   │   │   ├── Projects.js
-│   │   │   └── SingleProject
-│   │   │       ├── SingleProject.css
-│   │   │       └── SingleProject.js
-│   │   ├── Services
-│   │   │   ├── Services.css
-│   │   │   ├── Services.js
-│   │   │   └── SingleService
-│   │   │       ├── SingleService.css
-│   │   │       └── SingleService.js
-│   │   ├── Skills
-│   │   │   ├── Skills.css
-│   │   │   └── Skills.js
-│   │   ├── Testimonials
-│   │   │   ├── Testimonials.css
-│   │   │   └── Testimonials.js
+│   ├── assets/
+│   ├── components/
+│   │   ├── Fade/           # scroll fade (react-reveal replacement)
+│   │   ├── About/
+│   │   ├── Achievement/
+│   │   ├── BackToTop/
+│   │   ├── Blog/
+│   │   ├── Contacts/
+│   │   ├── Education/
+│   │   ├── Experience/
+│   │   ├── Footer/
+│   │   ├── Landing/
+│   │   ├── Navbar/
+│   │   ├── Projects/
+│   │   ├── Services/
+│   │   ├── Skills/
+│   │   ├── Testimonials/
 │   │   └── index.js
-│   ├── contexts
+│   ├── contexts/
 │   │   └── ThemeContext.js
-│   ├── data
-│   │   ├── aboutData.js
-│   │   ├── achievementData.js
-│   │   ├── blogData.js
-│   │   ├── contactsData.js
-│   │   ├── educationData.js
-│   │   ├── experienceData.js
-│   │   ├── headerData.js
-│   │   ├── projectsData.js
-│   │   ├── servicesData.js
-│   │   ├── skillsData.js
-│   │   ├── socialsData.js
-│   │   ├── testimonialsData.js
-│   │   └── themeData.js
+│   ├── data/               # portfolio content
+│   ├── pages/
+│   ├── theme/
+│   ├── utils/
+│   │   ├── makeStyles.js   # Emotion-based makeStyles helper
+│   │   ├── ScrollToTop.js
+│   │   └── skillsImage.js
+│   ├── firebase.js
 │   ├── index.css
-│   ├── index.js
-│   ├── pages
-│   │   ├── Blog
-│   │   │   ├── BlogPage.css
-│   │   │   └── BlogPage.js
-│   │   ├── Main
-│   │   │   └── Main.js
-│   │   ├── Project
-│   │   │   ├── ProjectPage.css
-│   │   │   └── ProjectPage.js
-│   │   └── index.js
-│   ├── reportWebVitals.js
-│   ├── theme
-│   │   ├── images.js
-│   │   └── theme.js
-│   └── utils
-│       ├── ScrollToTop.js
-│       └── skillsImage.js
-└── yarn.lock
+│   └── index.js
+└── build/                  # production output (npm run build)
 ```
 
-<br />
-
-# Usage :joystick
+## Usage :joystick
 
 ### Customize your details for each component in `src/data` [folder](https://github.com/lrangelc/developer-portfolio/tree/master/src/data)
 
@@ -357,29 +402,29 @@ export const headerData = {
 
 #### Data for each component is divided into respective files
 
-> #### Set website theme in [`src/data/themeData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/themeData.js) and choose your favourite font from [`src/App.css`](https://github.com/lrangelc/developer-portfolio/blob/master/src/App.css)
-
-> #### About You - [`src/data/aboutData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/aboutData.js)
-
-> #### Education details - [`src/data/educationData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/educationData.js)
-
-> #### Enter your Projects - [`src/data/projectsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/projectsData.js)
-
-> #### Add your Skills - [`src/data/skillsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/skillsData.js)
-
-> #### Experience - [`src/data/experienceData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/experienceData.js)
-
-> #### Achievements - [`src/data/achievementData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/achievementData.js)
-
-> #### Services - [`src/data/servicesData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/servicesData.js)
-
-> #### Testimonials - [`src/data/testimonialsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/testimonialsData.js)
-
-> #### Your Blogs and Articles - [`src/data/blogData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/blogData.js)
-
-> #### Contact Details - [`src/data/contactsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/contactsData.js)
-
-> #### Social Media Profiles - [`src/data/contactsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/socialsData.js)
+> Set website theme in [`src/data/themeData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/themeData.js) and choose your favourite font from [`src/App.css`](https://github.com/lrangelc/developer-portfolio/blob/master/src/App.css)
+>
+> About You - [`src/data/aboutData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/aboutData.js)
+>
+> Education details - [`src/data/educationData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/educationData.js)
+>
+> Enter your Projects - [`src/data/projectsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/projectsData.js)
+>
+> Add your Skills - [`src/data/skillsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/skillsData.js)
+>
+> Experience - [`src/data/experienceData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/experienceData.js)
+>
+> Achievements - [`src/data/achievementData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/achievementData.js)
+>
+> Services - [`src/data/servicesData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/servicesData.js)
+>
+> Testimonials - [`src/data/testimonialsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/testimonialsData.js)
+>
+> Your Blogs and Articles - [`src/data/blogData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/blogData.js)
+>
+> Contact Details - [`src/data/contactsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/contactsData.js)
+>
+> Social Media Profiles - [`src/data/contactsData.js`](https://github.com/lrangelc/developer-portfolio/blob/master/src/data/socialsData.js)
 
 ```javascript
 // EXAMPLE
@@ -397,15 +442,11 @@ export const educationData = [
 
 ### Instructions and format for each section can be found inside the data files
 
-<br />
-
 ## Setting Up Contacts form :envelope_with_arrow
 
-> ### Follow these [instructions](https://github.com/lrangelc/developer-portfolio/wiki/Contacts) to connect contacts form with Google Sheet
+> Follow these [instructions](https://github.com/lrangelc/developer-portfolio/wiki/Contacts) to connect contacts form with Google Sheet
 
-<br />
-
-# Hosting :globe_with_meridians
+## Hosting :globe_with_meridians
 
 ## Netlify
 
@@ -429,17 +470,13 @@ export const educationData = [
 
 |                   Site                    |                                                     Docs                                                      |                  Demo                   |
 | :---------------------------------------: | :-----------------------------------------------------------------------------------------------------------: | :-------------------------------------: |
-| [GitHub Pages](https://pages.github.com/) | [Deploying React App on GitHub Pages from GitHub](https://create-react-app.dev/docs/deployment/#github-pages) | [Youtube](https://youtu.be/F8s4Ng-re0E) |
+| [GitHub Pages](https://pages.github.com/) | [Deploying a Vite app on GitHub Pages](https://vite.dev/guide/static-deploy.html#github-pages) | [Youtube](https://youtu.be/F8s4Ng-re0E) |
 
-<br />
-
-# SEO :spider
+## SEO :spider
 
 ### Search engine optimization (SEO) is the process of improving the quality and quantity of website traffic to a website or a web page from search engines
 
-### Add the below code snippet to `public/index.html` with your site info. This step is not mandatory
-
-<br />
+### Add the below code snippet to root `index.html` with your site info. This step is not mandatory
 
 ```html
 <meta name="description" content="--- SITE DESCRIPTION ---" />
@@ -470,34 +507,29 @@ export const educationData = [
 <meta name="twitter:card" content="summary" />
 ```
 
-<br />
+## Packages Used :package
 
-# Packages Used :package
+| Package | Role |
+| :------ | :--- |
+| react / react-dom | UI (React 19) |
+| vite / @vitejs/plugin-react | Dev server & production build |
+| @mui/material / @mui/icons-material | UI components & icons |
+| @emotion/react / @emotion/styled / @emotion/css | MUI styling + `makeStyles` helper |
+| react-router-dom / react-router-hash-link | Routing & hash links |
+| firebase | Firestore data |
+| @emailjs/browser | Contact form |
+| react-helmet-async (v3) | Document head / SEO titles |
+| react-fast-marquee | Skills marquee |
+| react-icons | Icon set |
+| react-slick / slick-carousel | Testimonials slider |
+| validator | Email validation |
+| web-vitals | Performance metrics |
 
-|  Client Side Packages  |
-| :--------------------: |
-|   @material-ui/core    |
-|   @material-ui/icons   |
-|         axios          |
-|   react-fast-marquee   |
-|      react-helmet      |
-|      react-icons       |
-|      react-reveal      |
-|    react-router-dom    |
-| react-router-hash-link |
-|      react-slick       |
-|     slick-carousel     |
-|       validator        |
-
-<br />
-
-# APIs Used :world_map
+## APIs Used :world_map
 
 - [SheetDB](https://sheetdb.io/)
 
-<br />
-
-# Fonts and Images :performing_arts
+## Fonts and Images :performing_arts
 
 ## Illustrations
 
@@ -506,7 +538,7 @@ export const educationData = [
 
 ## Icons
 
-- [Material Icons](https://material-ui.com/components/material-icons/)
+- [MUI Icons](https://mui.com/material-ui/material-icons/)
 - [React Icons](https://react-icons.github.io/react-icons/)
 
 ## Fonts
@@ -518,16 +550,12 @@ export const educationData = [
 - [Bestermind](https://www.dafont.com/bestermind.font)
 - [Roboto](https://fonts.google.com/specimen/Roboto)
 
-<br />
-
-# Upcoming Features :construction
+## Upcoming Features :construction
 
 - Light/Dark theme toggle
 - More illustrations to choose from
 - Achievements and Awards section
 - More fonts to choose from
-
-<br /><br />
 
 ## Raise an issue for
 
@@ -537,17 +565,3 @@ export const educationData = [
 - Add new social media profile
 - Add new service
 - Add another section
-
-<br />
-
-<!-- # Contributors :man_technologist::woman_technologist:
-
-<div>
-    <table>
-        <tr>
-            <td align="center"><a href="https://github.com/hhhrrrttt222111"><img src="https://hhhrrrttt222111.web.app/static/media/dp.5f7c380f.jpeg" width="135px;" height="135px;" alt=""/><br /><b>Hemanth R</b></a></td>
-            <td align="center"><a href="https://github.com/ShimilSAbraham"><img src="https://raw.githubusercontent.com/ShimilSAbraham/Blender_Works/main/profile_shimil.jpeg" width="135px;" height="135px; alt=""/><br /><b>Shimil S Abraham</b></a></td>
-            <td align="center"><a href="https://github.com/Gayathry17"><img src="https://iamgayathrysuresh.web.app/static/media/gAvatar.37897d13.jpeg" width="135px;" height="135px; alt=""/><br /><b>Gayathry S</b></a></td>
-        </tr>
-    </table>
-</div> -->

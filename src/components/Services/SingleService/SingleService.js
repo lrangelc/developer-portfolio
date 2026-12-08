@@ -1,5 +1,5 @@
 import React,{useContext} from 'react';
-import Fade from 'react-reveal/Fade';
+import Fade from '../../Fade/Fade';
 
 import { ThemeContext } from '../../../contexts/ThemeContext';
 

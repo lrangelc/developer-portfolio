@@ -6,7 +6,6 @@ import './Experience.css';
 
 import ExperienceCard from './ExperienceCard';
 
-// import { experienceData } from '../../data/experienceData';
 import { useFetchExperience } from '../../hooks/useFetchExperience';
 
 function Experience() {
@@ -15,34 +14,38 @@ function Experience() {
   const { data, loading } = useFetchExperience();
 
   return (
-    <div className='experience' id='experience' style={{ backgroundColor: theme.secondary }}>
-      <div className='experience-body'>
-        <div className='experience-image'>
-          <img src={theme.expimg} alt='' />
+    <div
+      className="experience"
+      id="experience"
+      style={{ backgroundColor: theme.secondary }}
+    >
+      <div className="experience-body">
+        <div className="experience-image">
+          <img src={theme.expimg} alt="" />
         </div>
-        <div className='experience-description'>
+        <div className="experience-description">
           <h1 style={{ color: theme.primary }}>Experience</h1>
-          {loading ? 'Loading...' : ''}
-          {/* {experienceData.map((exp) => (
-            <ExperienceCard
-              key={exp.id}
-              id={exp.id}
-              jobtitle={exp.jobtitle}
-              company={exp.company}
-              startYear={exp.startYear}
-              endYear={exp.endYear}
-            />
-          ))} */}
-          {data.map((exp) => (
-            <ExperienceCard
-              key={exp.id}
-              id={exp.id}
-              jobtitle={exp.data.jobtitle}
-              company={exp.data.company}
-              startYear={exp.data.startYear}
-              endYear={exp.data.endYear}
-            />
-          ))}
+          {loading ? (
+            <p className="experience-loading" style={{ color: theme.tertiary80 }}>
+              Loading…
+            </p>
+          ) : (
+            <div
+              className="experience-list"
+              style={{ '--timeline-color': theme.primary30 }}
+            >
+              {data.map((exp) => (
+                <ExperienceCard
+                  key={exp.id}
+                  id={exp.id}
+                  jobtitle={exp.data.jobtitle}
+                  company={exp.data.company}
+                  startYear={exp.data.startYear}
+                  endYear={exp.data.endYear}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
