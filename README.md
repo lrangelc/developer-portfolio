@@ -77,6 +77,73 @@ If `larc-dev` still does not appear after a successful reauth, confirm the proje
 
 Optional: keep the CLI current with `npm i -g firebase-tools`.
 
+### GitHub Actions (Firebase Hosting)
+
+Workflows live under [`.github/workflows/`](.github/workflows/). Both use Node 22, `npm ci`, and `npm run build`, then deploy with [`FirebaseExtended/action-hosting-deploy`](https://github.com/FirebaseExtended/action-hosting-deploy).
+
+Required secret: `FIREBASE_SERVICE_ACCOUNT_LARC_DEV` (Firebase service account JSON for project `larc-dev`).
+
+| Workflow | File | Trigger | What it does |
+|----------|------|---------|--------------|
+| Deploy to Firebase Hosting on PR | [`firebase-hosting-pull-request.yml`](.github/workflows/firebase-hosting-pull-request.yml) | `pull_request` (same-repo PRs only) | Build + deploy a **preview** Hosting channel |
+| Deploy to Firebase Hosting on merge | [`firebase-hosting-merge.yml`](.github/workflows/firebase-hosting-merge.yml) | `push` to `main` | Build + deploy to the **live** channel (`channelId: live`) |
+
+#### `firebase-hosting-pull-request.yml`
+
+```yaml
+name: Deploy to Firebase Hosting on PR
+on: pull_request
+jobs:
+  build_and_preview:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install Dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LARC_DEV }}
+          projectId: larc-dev
+```
+
+#### `firebase-hosting-merge.yml`
+
+```yaml
+name: Deploy to Firebase Hosting on merge
+on:
+  push:
+    branches:
+      - main
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install Dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LARC_DEV }}
+          channelId: live
+          projectId: larc-dev
+```
+
 ## Update app version
 
 ```bash
@@ -99,6 +166,8 @@ chmod 755 version.sh
 
 - [Stack](#stack)
 - [Quick start (first time on this machine)](#quick-start-first-time-on-this-machine)
+- [Deploy](#deploy)
+- [GitHub Actions (Firebase Hosting)](#github-actions-firebase-hosting)
 - [Sections](#sections-bookmark)
 - [Demo](#demo-movie_camera)
 - [Themes](#themes-art)
@@ -255,6 +324,10 @@ Routes:
 ├── package.json
 ├── package-lock.json
 ├── firebase.json
+├── .github
+│   └── workflows
+│       ├── firebase-hosting-pull-request.yml   # PR preview deploy
+│       └── firebase-hosting-merge.yml          # live deploy on main
 ├── public
 │   ├── _redirects
 │   ├── favicon.ico
@@ -445,7 +518,7 @@ export const educationData = [
 | react-router-dom / react-router-hash-link | Routing & hash links |
 | firebase | Firestore data |
 | @emailjs/browser | Contact form |
-| react-helmet-async | Document head / SEO titles |
+| react-helmet-async (v3) | Document head / SEO titles |
 | react-fast-marquee | Skills marquee |
 | react-icons | Icon set |
 | react-slick / slick-carousel | Testimonials slider |
